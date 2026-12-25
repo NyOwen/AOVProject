@@ -826,9 +826,9 @@ function updateHistory() {
   const guestName = teamBName;
 
   header.innerHTML = `
-    <th>${homeName} BAN</th><th>${homeName} PICK</th><th>${homeName} RESULT</th>
+    <th>${homeName} PICK</th><th>${homeName} RESULT</th>
     <th>GAME</th>
-    <th>${guestName} RESULT</th><th>${guestName} PICK</th><th>${guestName} BAN</th>
+    <th>${guestName} RESULT</th><th>${guestName} PICK</th>
   `;
   history.appendChild(header);
 
@@ -849,13 +849,11 @@ function updateHistory() {
 
     const row = document.createElement("tr");
     row.innerHTML = `
-      <td>${homeBan.map(h => `<span style="color:${homeIsBlue ? 'blue' : 'red'}">${h}</span>`).join(", ")}</td>
       <td>${homePick.map(h => `<span style="color:${homeIsBlue ? 'blue' : 'red'}">${h}</span>`).join(", ")}</td>
       <td>${homeResult}</td>
       <td style="font-weight:bold;">${gameNum}</td>
       <td>${guestResult}</td>
       <td>${guestPick.map(h => `<span style="color:${homeIsBlue ? 'red' : 'blue'}">${h}</span>`).join(", ")}</td>
-      <td>${guestBan.map(h => `<span style="color:${homeIsBlue ? 'red' : 'blue'}">${h}</span>`).join(", ")}</td>
     `;
     history.appendChild(row);
   });
