@@ -1135,135 +1135,97 @@ function resetAll() {
 }
 
 function exportToExcel() {
-
-  let data = [];
-
-  data.push([
-    "Game", "Team", "Side",
-    "Ban1", "Ban2", "Ban3", "Ban4",
-    "Pick1", "Pick2", "Pick3", "Pick4", "Pick5",
-    "Result"
-  ]);
-
-  const teamARows = [];
-  const teamBRows = [];
-
+  // 依實際隊伍固定左右欄位，而不是依每局藍紅方固定位置。
+  const resultsByGame = new Map();
   matchResults.forEach((result, index) => {
-
-    const gameNum = index + 1;
-    const match = matchHistory[index];
-
-    // Blue side
-    const blueTeam = result.blue === "A" ? teamAName : teamBName;
-    const blueResult = result.winner === result.blue ? "WIN" : "LOSE";
-
-    const blueRow = [
-      gameNum,
-      blueTeam,
-      "Blue",
-
-      ...match.blueBan,
-      ...Array(4 - match.blueBan.length).fill(""),
-
-      ...match.bluePick,
-      ...Array(5 - match.bluePick.length).fill(""),
-
-      blueResult
-    ];
-
-    if (blueTeam === teamAName) {
-      teamARows.push(blueRow);
-    } else {
-      teamBRows.push(blueRow);
-    }
-
-    // Red side
-    const redTeam = result.red === "A" ? teamAName : teamBName;
-    const redResult = result.winner === result.red ? "WIN" : "LOSE";
-
-    const redRow = [
-      gameNum,
-      redTeam,
-      "Red",
-
-      ...match.redBan,
-      ...Array(4 - match.redBan.length).fill(""),
-
-      ...match.redPick,
-      ...Array(5 - match.redPick.length).fill(""),
-
-      redResult
-    ];
-
-    if (redTeam === teamAName) {
-      teamARows.push(redRow);
-    } else {
-      teamBRows.push(redRow);
-    }
+    resultsByGame.set(result.game || index + 1, {
+      result,
+      match: matchHistory[index]
+    });
   });
 
-  data.push(...teamARows);
-  data.push(...teamBRows);
+  // 固定每隊英雄欄位數，未使用或未進行的局數留空。
+  const padHeroes = (heroes, count) =>
+    Array.from({ length: count }, (_, i) => heroes?.[i] ?? "");
 
-  // ===== 建立 Excel =====
+  function buildSheet(type, heroCount) {
+    const isPick = type === "Pick";
+    const totalColumns = heroCount * 2 + 1;
+    const header = Array(totalColumns).fill("");
+    header[0] = teamAName;
+    header[heroCount] = `BO${maxGame}`;
+    header[heroCount + 1] = teamBName;
+    const data = [header];
+    const rowMeta = [];
 
-  const ws = XLSX.utils.aoa_to_sheet(data);
-  const range = XLSX.utils.decode_range(ws["!ref"]);
+    for (let game = 1; game <= maxGame; game++) {
+      const entry = resultsByGame.get(game);
+      const result = entry?.result;
+      const match = entry?.match;
+      const aIsBlue = result?.blue === "A";
+      const bIsBlue = result?.blue === "B";
+      const complete = Boolean(result && match);
 
-for (let row = 1; row <= range.e.r; row++) {
+      const aHeroes = complete ? match[(aIsBlue ? "blue" : "red") + type] : [];
+      const bHeroes = complete ? match[(bIsBlue ? "blue" : "red") + type] : [];
 
-  const side =
-    ws[XLSX.utils.encode_cell({ r: row, c: 2 })]?.v;
-
-  const result =
-    ws[XLSX.utils.encode_cell({ r: row, c: 12 })]?.v;
-
-  const rowColor =
-    side === "Blue"
-      ? "0000FF"
-      : "FF0000";
-
-  for (let col = 0; col <= 12; col++) {
-
-    const cell = XLSX.utils.encode_cell({
-      r: row,
-      c: col
-    });
-
-    if (!ws[cell]) continue;
-
-    ws[cell].s = {
-      font: {
-        color: { rgb: rowColor },
-        bold: true
-      }
-    };
-
-    if (result === "WIN") {
-
-      ws[cell].s.fill = {
-        fgColor: {
-          rgb: "FFFF00"
-        }
-      };
-
+      data.push([
+        ...padHeroes(aHeroes, heroCount),
+        `Game${game}`,
+        ...padHeroes(bHeroes, heroCount)
+      ]);
+      rowMeta.push({ complete, aIsBlue, bIsBlue, winner: result?.winner });
     }
+
+    const ws = XLSX.utils.aoa_to_sheet(data);
+    ws["!merges"] = [
+      { s: { r: 0, c: 0 }, e: { r: 0, c: heroCount - 1 } },
+      { s: { r: 0, c: heroCount + 1 }, e: { r: 0, c: totalColumns - 1 } }
+    ];
+
+    // 與範例相同：每隻英雄獨立儲存格、中央局數、Picks 保留選邊及勝方顏色。
+    const textWidth = value => Array.from(String(value || "")).reduce(
+      (width, char) => width + (char.charCodeAt(0) > 127 ? 2 : 1), 0
+    );
+    ws["!cols"] = Array.from({ length: totalColumns }, (_, col) => ({
+      wch: col === heroCount ? 13 : Math.max(12, ...data.slice(1).map(row => textWidth(row[col]) + 2))
+    }));
+    ws["!rows"] = data.map(() => ({ hpt: 17 }));
+
+    for (let row = 0; row < data.length; row++) {
+      for (let col = 0; col < totalColumns; col++) {
+        const addr = XLSX.utils.encode_cell({ r: row, c: col });
+        const cell = ws[addr] || (ws[addr] = { t: "s", v: "" });
+        const meta = rowMeta[row - 1];
+        const isTeamColumn = col !== heroCount;
+        const isA = col < heroCount;
+        const pickStyle = isPick && row > 0 && isTeamColumn && meta?.complete;
+        const blue = isA ? meta?.aIsBlue : meta?.bIsBlue;
+        const won = pickStyle && meta.winner === (isA ? "A" : "B");
+
+        cell.s = {
+          font: {
+            name: "Arial", sz: 11,
+            bold: Boolean(pickStyle),
+            color: { rgb: pickStyle ? (blue ? "0000FF" : "FF0000") : "000000" }
+          },
+          alignment: { horizontal: "center", vertical: "center" },
+          fill: {
+            patternType: "solid",
+            fgColor: { rgb: won ? "FFFF00" : "FFFFFF" }
+          }
+        };
+      }
+    }
+    return ws;
   }
-}
+
   const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, buildSheet("Ban", 4), "Bans");
+  XLSX.utils.book_append_sheet(wb, buildSheet("Pick", 5), "Picks");
 
-  XLSX.utils.book_append_sheet(
-    wb,
-    ws,
-    "Match Result"
-  );
-
-  const cleanName = name =>
-    name.replace(/[^\w\u4e00-\u9fa5]/g, "");
-
-  const fileName =
-    `${cleanName(teamAName)} vs ${cleanName(teamBName)}.xlsx`;
-
+  const cleanName = name => name.replace(/[<>:"/\\|?*\x00-\x1F]/g, "").trim() || "Team";
+  const fileName = `${cleanName(teamAName)} vs ${cleanName(teamBName)}.xlsx`;
   XLSX.writeFile(wb, fileName);
 }
 
