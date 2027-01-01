@@ -156,6 +156,7 @@
       font-weight: 600;
       color: #b6c0ce;
     }
+    
     @media (max-width: 420px) {
       #scoreBoard { gap: 8px; padding: 10px 8px; }
       #scoreBoard .series-team-name { font-size: 15px; }
@@ -641,7 +642,7 @@
     const leftTeam = hasSides ? sideToTeam.b : "A";
     const rightTeam = hasSides ? sideToTeam.r : "B";
 
-    function createTeamBlock(team, side) {
+    function createTeamBlock(team, side, isRight = false) {
       const block = document.createElement("div");
       block.className = "series-team" + (side ? " " + side : "");
       const name = document.createElement("div");
@@ -649,12 +650,16 @@
       name.textContent = team === "A" ? teamAName : teamBName;
       const winSlots = document.createElement("div");
       winSlots.className = "series-wins";
+      // 方格維持由左向右排列，避免舊 CSS 再次反轉。
+      winSlots.style.flexDirection = "row";
       winSlots.setAttribute("role", "img");
       winSlots.setAttribute("aria-label", `${score[team]} 勝，需要 ${winsNeeded} 勝`);
       winSlots.title = `${score[team]} / ${winsNeeded} 勝`;
       for (let i = 0; i < winsNeeded; i++) {
         const slot = document.createElement("span");
-        slot.className = "series-win-slot" + (i < score[team] ? " filled" : "");
+        // 左側從左端點亮，右側從右端點亮。
+        const filled = isRight ? i >= winsNeeded - score[team] : i < score[team];
+        slot.className = "series-win-slot" + (filled ? " filled" : "");
         winSlots.appendChild(slot);
       }
       block.append(name, winSlots);
@@ -672,7 +677,7 @@
     board.append(
       createTeamBlock(leftTeam, hasSides ? "blue" : ""),
       scoreDisplay,
-      createTeamBlock(rightTeam, hasSides ? "red" : "")
+      createTeamBlock(rightTeam, hasSides ? "red" : "", true)
     );
   }
 
