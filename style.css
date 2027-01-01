@@ -110,7 +110,7 @@ body {
 }
 #bpStageInfo {
   position: sticky;
-  top: 70px;                     /* 固定在最上方 */
+  top: 90px;                     /* 固定在最上方 */
   background: rgba(0, 0, 0, 0.4);
   color: #f5f56a;
   font-size: 25px;
@@ -122,7 +122,7 @@ body {
 
 #bpTableContainer {
   position: sticky;
-  top: 120px;                  /* 緊接在 #bpStageInfo 下方 (依 #bpStageInfo 高度調整) */
+  top: 140px;                  /* 緊接在 #bpStageInfo 下方 (依 #bpStageInfo 高度調整) */
   background: rgba(0, 0, 0, 0.6);
   z-index: 1000;
   padding: 10px 0;
