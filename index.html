@@ -772,11 +772,31 @@
       heroes.forEach(h => allPicks[h] = { A: false, B: false });
     }
     updateBPTable();
+    updateBPHighlight();
     document.getElementById("resetRoundBtn").disabled = true;
   }
 
 
+// 目前待操作的 BAN / PICK 格子（空 BAN 也會消耗一格）。
+function updateBPHighlight() {
+  const phase = phaseSequence[phaseIndex];
+  let activeCell = null;
+
+  if (sideSelected && phase) {
+    const side = phase.team === "b" ? "blue" : "red";
+    const slots = phase.action === "Ban" ? bans : picks;
+    const nextIndex = slots[phase.team].length + 1;
+    activeCell = document.getElementById(`${side}${phase.action}${nextIndex}`);
+  }
+
+  document.querySelectorAll(".bp-table td.bp-active-slot").forEach(cell => {
+    if (cell !== activeCell) cell.classList.remove("bp-active-slot");
+  });
+  activeCell?.classList.add("bp-active-slot");
+}
+
 function renderPhase() {
+updateBPHighlight();
 const p = phaseSequence[phaseIndex];
 const bpFinished = phaseIndex >= phaseSequence.length;
 const sideDone = !!sideSelected;
@@ -1087,6 +1107,10 @@ function updateBPTable() {
 }
 
 function handleSwapClick(e) {
+  // 尚未選用的空格不可交換，避免提前佔用待操作的 PICK 格子。
+  const target = e.currentTarget;
+  if (!picks[target.dataset.side]?.[Number(target.dataset.index)]) return;
+
   if (!swapSelection) {
     swapSelection = e.currentTarget;
     e.currentTarget.style.outline = "2px solid gold";
@@ -1240,6 +1264,7 @@ function resetAll() {
   syncTeamModeUI();
 
   updateBPTable();
+  updateBPHighlight();
 }
 
 function exportToExcel() {
