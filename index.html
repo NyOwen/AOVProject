@@ -270,9 +270,9 @@
   </div>
 
   <!-- 勝負選擇 -->
-  <div id="winnerSelect" style=color:#fff;>
-    <button id="btnWinA" ></button>
-    <button id="btnWinB" ></button>
+  <div id="winnerSelect" style="color:#fff; display:none;">
+    <button id="btnWinA" disabled></button>
+    <button id="btnWinB" disabled></button>
   </div>
   <!-- 重置本局按鈕 -->
   <div id="resetSection">
@@ -687,8 +687,8 @@
     });
 
     currentGame++;
-    document.getElementById("btnWinA").disabled = true;
-    document.getElementById("btnWinB").disabled = true;
+    document.getElementById("winnerSelect").style.display = "none";
+
 
     if (score[winner] > Math.floor(maxGame / 2)) {
       alert(`比賽結束，${winner === "A" ? teamAName : teamBName} 獲勝`);
