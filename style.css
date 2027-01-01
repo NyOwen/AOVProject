@@ -110,7 +110,7 @@ body {
 }
 #bpStageInfo {
   position: sticky;
-  top: 90px;                     /* 固定在最上方 */
+  top: 70px;                     /* 固定在最上方 */
   background: rgba(0, 0, 0, 0.4);
   color: #f5f56a;
   font-size: 25px;
@@ -122,7 +122,7 @@ body {
 
 #bpTableContainer {
   position: sticky;
-  top: 140px;                  /* 緊接在 #bpStageInfo 下方 (依 #bpStageInfo 高度調整) */
+  top: 120px;                  /* 緊接在 #bpStageInfo 下方 (依 #bpStageInfo 高度調整) */
   background: rgba(0, 0, 0, 0.6);
   z-index: 1000;
   padding: 10px 0;
@@ -145,3 +145,92 @@ body {
 }
 
 
+
+/* MATCH START：金色賽事風格 */
+#startMatchBtn {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-width: 218px;
+  max-width: 100%;
+  min-height: 50px;
+  margin: 16px 0 8px;
+  padding: 12px 22px;
+  box-sizing: border-box;
+  border: 1px solid #ffc94d;
+  border-radius: 6px;
+  background: linear-gradient(115deg, #ffe19a 0%, #ffc64b 43%, #e8a92d 100%);
+  color: #201604;
+  font-family: Arial, "Microsoft JhengHei", sans-serif;
+  font-size: 19px;
+  font-weight: 900;
+  letter-spacing: 1.4px;
+  text-shadow: 0 1px 0 rgba(255,255,255,.24);
+  box-shadow: 0 4px 0 #8b5b14, 0 8px 21px rgba(0,0,0,.35),
+              inset 0 1px 0 rgba(255,255,255,.65);
+  cursor: pointer;
+  transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+}
+
+/* 斜向光帶：滑鼠移入時掃過按鈕 */
+#startMatchBtn::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 22%, rgba(255,255,255,.62) 50%, transparent 78%);
+  transform: translateX(-110%);
+  pointer-events: none;
+}
+
+/* 右側的開始箭頭 */
+#startMatchBtn .start-arrow {
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-top: 3px solid currentColor;
+  border-right: 3px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform .18s ease;
+}
+
+#startMatchBtn:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.08);
+  box-shadow: 0 6px 0 #8b5b14, 0 0 24px rgba(255,193,55,.6),
+              0 10px 24px rgba(0,0,0,.32);
+}
+
+#startMatchBtn:hover::before {
+  animation: match-start-shine .65s ease-out both;
+}
+
+#startMatchBtn:hover .start-arrow {
+  transform: translateX(3px) rotate(45deg);
+}
+
+#startMatchBtn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #8b5b14, 0 4px 12px rgba(0,0,0,.3);
+}
+
+#startMatchBtn:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 4px;
+}
+
+@keyframes match-start-shine {
+  from { transform: translateX(-110%); }
+  to   { transform: translateX(110%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #startMatchBtn, #startMatchBtn .start-arrow { transition: none; }
+  #startMatchBtn:hover::before { animation: none; }
+  #startMatchBtn:hover, #startMatchBtn:active { transform: none; }
+  #startMatchBtn:hover .start-arrow { transform: rotate(45deg); }
+}
