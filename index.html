@@ -5,6 +5,165 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>APL 2026 </title>
   <link rel="stylesheet" href="style.css">
+
+  <style>
+    #historySection {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      width: min(100%, 900px);
+      margin: 8px auto 14px;
+      pointer-events: none;
+    }
+    .last-pick-panel {
+      width: 220px;
+      overflow: hidden;
+      background: rgba(12, 16, 24, 0.78);
+      color: #fff;
+      font-family: Arial, "Microsoft JhengHei", sans-serif;
+    }
+    .last-pick-heading {
+      height: 27px;
+      line-height: 27px;
+      padding: 0 10px;
+      font-size: 14px;
+      font-weight: 800;
+      font-style: italic;
+      color: #fff;
+      letter-spacing: .2px;
+    }
+    .blue-last-pick .last-pick-heading {
+      background: #315bdc;
+      clip-path: polygon(0 0, 100% 0, 92% 100%, 0 100%);
+    }
+    .red-last-pick .last-pick-heading {
+      background: #d90058;
+      text-align: right;
+      clip-path: polygon(8% 0, 100% 0, 100% 100%, 0 100%);
+    }
+    .last-pick-rows { display: flex; flex-direction: column; gap: 3px; padding: 4px; }
+    .last-pick-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-height: 29px;
+    }
+    .last-pick-game {
+      flex: 0 0 34px;
+      height: 25px;
+      line-height: 25px;
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: #fff;
+      background: #294fbd;
+    }
+    .red-last-pick .last-pick-row { flex-direction: row-reverse; }
+    .red-last-pick .last-pick-game { background: #b9004c; }
+    .last-pick-heroes {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      min-width: 0;
+    }
+    .last-pick-heroes img {
+      width: 27px;
+      height: 27px;
+      object-fit: cover;
+      filter: grayscale(100%);
+      border: 1px solid rgba(255,255,255,.22);
+      box-sizing: border-box;
+    }
+    .last-pick-empty { color: #bbb; font-size: 11px; }
+    @media (max-width: 520px) {
+      #historySection { gap: 5px; }
+      .last-pick-panel { width: 49%; }
+      .last-pick-game { flex-basis: 28px; font-size: 11px; }
+      .last-pick-heroes img { width: 21px; height: 21px; }
+    }
+
+
+    /* 圖像化比分：每格代表一場勝利 */
+    #scoreBoard {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 14px;
+      width: min(100%, 660px);
+      margin: 10px auto 16px;
+      padding: 12px 16px;
+      box-sizing: border-box;
+      background: #151a24;
+      color: #fff;
+      border: 1px solid #394354;
+      border-radius: 10px;
+      font-family: Arial, "Microsoft JhengHei", sans-serif;
+    }
+    #scoreBoard:empty { display: none; }
+    #scoreBoard .series-team {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      --side-color: #b6c0ce;
+    }
+    #scoreBoard .series-team.blue { --side-color: #69a1ff; }
+    #scoreBoard .series-team.red { --side-color: #ff6d80; }
+    #scoreBoard .series-team-name {
+      color: var(--side-color);
+      font-size: 19px;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+      text-align: center;
+      line-height: 1.2;
+    }
+    #scoreBoard .series-wins {
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+      max-width: 100%;
+    }
+    #scoreBoard .series-win-slot {
+      display: block;
+      width: clamp(15px, 4vw, 38px);
+      height: 10px;
+      border-radius: 2px;
+      border: 1px solid #566171;
+      box-sizing: border-box;
+      background: #303949;
+    }
+    #scoreBoard .series-win-slot.filled {
+      background: var(--side-color);
+      border-color: var(--side-color);
+    }
+    #scoreBoard .series-score {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: clamp(19px, 4vw, 28px);
+      font-weight: 800;
+      text-align: center;
+      white-space: nowrap;
+      line-height: 1.2;
+    }
+    #scoreBoard .series-format {
+      display: block;
+      font-size: clamp(12px, 2.5vw, 15px);
+      font-weight: 600;
+      color: #b6c0ce;
+    }
+    @media (max-width: 420px) {
+      #scoreBoard { gap: 8px; padding: 10px 8px; }
+      #scoreBoard .series-team-name { font-size: 15px; }
+      #scoreBoard .series-wins { gap: 3px; }
+      #scoreBoard .series-win-slot { width: 14px; }
+    }
+  </style>
+
 </head>
 <body>
   <h1>APL 2026</h1>
@@ -43,24 +202,17 @@
     <button class="side-button" id="btnBlue">🔵 Blue Side</button>
     <button class="side-button" id="btnRed">🔴 Red Side</button>
   </div>
-  <!-- LAST BP -->
+  <!-- LAST PICK：依目前紅藍方隊伍顯示歷史選角 -->
   <div id="historySection">
-  <h3>LAST BP</h3>
-  <table id="historyTable" border="1" style="margin: 0 auto; border-collapse: collapse; background-color: white;">
-    <thead>
-      <tr>
-        <th id="thHomeBan">主隊 BAN</th>
-        <th id="thHomePick">主隊 PICK</th>
-        <th id="thHomeSide">主隊 SIDE</th>
-        <th>GAME</th>
-        <th id="thGuestSide">客隊 SIDE</th>
-        <th id="thGuestPick">客隊 PICK</th>
-        <th id="thGuestBan">客隊 BAN</th>
-      </tr>
-    </thead>
-    <tbody id="historyBody"></tbody>
-  </table>
-</div>
+    <div class="last-pick-panel blue-last-pick">
+      <div class="last-pick-heading">LAST PICK</div>
+      <div id="blueLastPickRows" class="last-pick-rows"></div>
+    </div>
+    <div class="last-pick-panel red-last-pick">
+      <div class="last-pick-heading">LAST PICK</div>
+      <div id="redLastPickRows" class="last-pick-rows"></div>
+    </div>
+  </div>
 <!-- 比分顯示 -->
   <div id="scoreBoard"></div>
 
@@ -129,10 +281,8 @@
     <button onclick="exportToExcel()">匯出比賽結果</button>
   </div>
     
-  <footer id="footer">
-    Ver 12.0 © 2026<br>
-    圖像和文字均歸 © Garene Online 所有、 ⓒ Tencent 騰訊。版權所有。
-  </footer>
+  <footer id="footer">Ver 1.0 © 2027<br>
+  圖像和文字均歸 © Garene Online 所有、 ⓒ Tencent 騰訊。版權所有。</footer>
   <script src="https://unpkg.com/xlsx-js-style/dist/xlsx.bundle.js"></script>
   <script>
     const heroes =[
@@ -193,7 +343,7 @@
       "伊格":"images/Iggy.png","令月":"images/Yue.jpg","圖倫":"images/Tulen.jpg","娜塔亞":"images/Natalya.jpg","海諾":"images/Heino.jpg",
       "克里希":"images/Krixi.jpg","狄拉克":"images/Dirak.jpg","洛里昂":"images/Lorion.jpg",
       "邦尼":"images/Bonnie.png","盧蜜亞":"images/Ilumia.png","瀾":"images/Sephera.png",
-      "貂蟬":"images/DiaoChan.jpg","薇菈":"images/Veera.jpg","阿萊斯特":"images/Aleister.jpg",
+      "貂蟬":"images/DiaoChan.jpg","薇菈":"images/Veera.jpg","阿萊斯特":"images/Aleister.jpg","艾薇塔":"images/Evita.jpg",
       "依夏":"images/Ishar.jpg","金納":"images/Jinnar.png","歌芙拉":"images/Goverra.png",
       "蘿兒":"images/Lauriel.jpg","普雷塔":"images/Preyta.jpg","卡莉":"images/Kahlii.png",
       "達爾西":"images/D'arcy.png","若伊":"images/Rouie.png","安奈特":"images/Annette.png",
@@ -208,7 +358,7 @@
       "伯頓":"images/Baldum.png","克萊斯":"images/Cresht.png","查戈納爾":"images/Chaugnar.jpg","夸克":"images/Grakk.jpg","古木":"images/Y'bneth.png",
       "歐米茄":"images/Omega.jpg","艾瑞":"images/Arum.jpg","渥馬爾":"images/Ormarr.png","維羅":"images/Wiro.png","阿杜恩":"images/Arduin.jpg","少司緣":"images/Dyadia.jpg",
       "超人":"images/Superman.jpg","贊尼爾":"images/Xeniel.jpg","諾可西":"images/Roxie.png","莫托斯":"images/Arthur.jpg","銀晝":"images/Enzo.jpg","馬洛斯":"images/Maloch.png",
-      "元流之子(射)":"images/Flowborn_Marksman.png","元流之子(法)":"images/Flowborn_Mage.png","拓冥":"images/Tamyn.jpg","艾薇塔":"images/Evita.jpg"
+      "元流之子(射)":"images/Flowborn_Marksman.png","元流之子(法)":"images/Flowborn_Mage.png","拓冥":"images/Tamyn.jpg"
     };
 
     const phaseSequence = [
@@ -247,6 +397,7 @@
       score,
       currentGame,
       maxGame,
+      useGlobalBP,
       sideChooser,
       sideToTeam,
       sideSelected,
@@ -274,6 +425,9 @@
     score = data.score;
     currentGame = data.currentGame;
     maxGame = data.maxGame;
+    // 舊版進度沒有 BP 模式欄位，沿用原本預設全局 BP。
+    useGlobalBP = data.useGlobalBP ?? true;
+    document.getElementById("globalBPCheckbox").checked = useGlobalBP;
     sideChooser = data.sideChooser;
     sideToTeam = data.sideToTeam;
     sideSelected = data.sideSelected;
@@ -372,6 +526,7 @@
                               : { r: team, b: team === "A" ? "B" : "A" };
     sideSelected = true;
     updateScoreboard();
+    updateHistory();
 
     document.getElementById("sideSelect").style.display = "none";
     document.getElementById("heroSection").style.display = "block";
@@ -474,13 +629,51 @@
   }
 
   function updateScoreboard() {
-    let blueTeam = sideToTeam.b === "A" ? teamAName : teamBName;
-    let redTeam = sideToTeam.r === "B" ? teamBName : teamAName;
-    let blueScore = sideToTeam.b === "A" ? score.A : score.B;
-    let redScore = sideToTeam.r === "B" ? score.B : score.A;
+    const board = document.getElementById("scoreBoard");
+    board.replaceChildren();
+    if (!currentGame) return;
 
-    document.getElementById("scoreBoard").innerText =
-      ` ${blueTeam} ${blueScore}-${redScore} ${redTeam} `;
+    const winsNeeded = Math.floor(maxGame / 2) + 1;
+    const hasSides = ["A", "B"].includes(sideToTeam.b) &&
+                     ["A", "B"].includes(sideToTeam.r) &&
+                     sideToTeam.b !== sideToTeam.r;
+    // 首局選邊前暫以 A/B 隊排列；選邊後跟隨紅藍方。
+    const leftTeam = hasSides ? sideToTeam.b : "A";
+    const rightTeam = hasSides ? sideToTeam.r : "B";
+
+    function createTeamBlock(team, side) {
+      const block = document.createElement("div");
+      block.className = "series-team" + (side ? " " + side : "");
+      const name = document.createElement("div");
+      name.className = "series-team-name";
+      name.textContent = team === "A" ? teamAName : teamBName;
+      const winSlots = document.createElement("div");
+      winSlots.className = "series-wins";
+      winSlots.setAttribute("role", "img");
+      winSlots.setAttribute("aria-label", `${score[team]} 勝，需要 ${winsNeeded} 勝`);
+      winSlots.title = `${score[team]} / ${winsNeeded} 勝`;
+      for (let i = 0; i < winsNeeded; i++) {
+        const slot = document.createElement("span");
+        slot.className = "series-win-slot" + (i < score[team] ? " filled" : "");
+        winSlots.appendChild(slot);
+      }
+      block.append(name, winSlots);
+      return block;
+    }
+
+    const scoreDisplay = document.createElement("div");
+    scoreDisplay.className = "series-score";
+    // 中央僅顯示賽制與 BP 模式，勝場由兩側圖示表示。
+    scoreDisplay.textContent = `BO${maxGame}`;
+    const format = document.createElement("span");
+    format.className = "series-format";
+    format.textContent = useGlobalBP ? "全局 BP" : "一般 BP";
+    scoreDisplay.appendChild(format);
+    board.append(
+      createTeamBlock(leftTeam, hasSides ? "blue" : ""),
+      scoreDisplay,
+      createTeamBlock(rightTeam, hasSides ? "red" : "")
+    );
   }
 
   function resetForNextGame() {
@@ -549,7 +742,7 @@ function renderHeroes() {
     container.style.display = "none";
     return;
   } else {
-    container.style.display = "block";
+    container.style.display = ""; // 由 CSS 決定英雄列表排版
   }
 
   const roles = ["DSL", "JUG", "MID", "ADL", "SUP"];
@@ -821,44 +1014,78 @@ function handleSwapClick(e) {
 }
 
 function updateHistory() {
-  const history = document.getElementById("historyTable");
-  history.innerHTML = "";
+  const blueContainer = document.getElementById("blueLastPickRows");
+  const redContainer = document.getElementById("redLastPickRows");
+  if (!blueContainer || !redContainer) return;
 
-  const header = document.createElement("tr");
-  const homeName = teamAName;
-  const guestName = teamBName;
+  blueContainer.innerHTML = "";
+  redContainer.innerHTML = "";
 
-  header.innerHTML = `
-    <th>${homeName} PICK</th><th>${homeName} RESULT</th>
-    <th>GAME</th>
-    <th>${guestName} RESULT</th><th>${guestName} PICK</th>
-  `;
-  history.appendChild(header);
+  // 目前藍、紅方對應的隊伍；尚未選邊時保留上一局位置。
+  const blueTeam = sideToTeam.b;
+  const redTeam = sideToTeam.r;
+  if (!["A", "B"].includes(blueTeam) || !["A", "B"].includes(redTeam)) return;
 
-  matchResults.forEach((result, i) => {
-    const gameNum = i + 1;
-    const match = matchHistory[i];
-    const blue = result.blue;
-    const red = result.red;
+  const makeGameRow = (gameNumber, picksForSide, teamName, side) => {
+    const row = document.createElement("div");
+    row.className = "last-pick-row";
+    row.title = `${teamName}｜${side === "blue" ? "藍方" : "紅方"}｜G${gameNumber}`;
 
-    const homeIsBlue = blue === "A";
-    const homeBan = homeIsBlue ? match.blueBan : match.redBan;
-    const homePick = homeIsBlue ? match.bluePick : match.redPick;
-    const guestBan = homeIsBlue ? match.redBan : match.blueBan;
-    const guestPick = homeIsBlue ? match.redPick : match.bluePick;
+    const gameLabel = document.createElement("div");
+    gameLabel.className = "last-pick-game";
+    gameLabel.textContent = `G${gameNumber}`;
 
-    const homeResult = result.winner === "A" ? "WIN" : "LOSE";
-    const guestResult = result.winner === "B" ? "WIN" : "LOSE";
+    const heroes = document.createElement("div");
+    heroes.className = "last-pick-heroes";
 
-    const row = document.createElement("tr");
-    row.innerHTML = `
-      <td>${homePick.map(h => `<span style="color:${homeIsBlue ? 'blue' : 'red'}">${h}</span>`).join(", ")}</td>
-      <td>${homeResult}</td>
-      <td style="font-weight:bold;">${gameNum}</td>
-      <td>${guestResult}</td>
-      <td>${guestPick.map(h => `<span style="color:${homeIsBlue ? 'red' : 'blue'}">${h}</span>`).join(", ")}</td>
-    `;
-    history.appendChild(row);
+    (picksForSide || []).forEach(hero => {
+      const imagePath = heroImages[hero];
+      if (imagePath) {
+        const img = document.createElement("img");
+        img.src = imagePath;
+        img.alt = hero;
+        img.title = hero;
+        heroes.appendChild(img);
+      } else {
+        const fallback = document.createElement("span");
+        fallback.className = "last-pick-empty";
+        fallback.textContent = hero;
+        heroes.appendChild(fallback);
+      }
+    });
+
+    if (!(picksForSide || []).length) {
+      const empty = document.createElement("span");
+      empty.className = "last-pick-empty";
+      empty.textContent = "—";
+      heroes.appendChild(empty);
+    }
+
+    row.appendChild(gameLabel);
+    row.appendChild(heroes);
+    return row;
+  };
+
+  matchResults.forEach((result, index) => {
+    const match = matchHistory[index];
+    if (!match) return;
+
+    const gameNumber = result.game || index + 1;
+    const blueTeamName = blueTeam === "A" ? teamAName : teamBName;
+    const redTeamName = redTeam === "A" ? teamAName : teamBName;
+
+    // 依各局的選邊紀錄找出目前兩隊的歷史英雄。
+    const bluePicks = result.blue === blueTeam ? match.bluePick
+                    : result.red === blueTeam ? match.redPick : [];
+    const redPicks = result.blue === redTeam ? match.bluePick
+                   : result.red === redTeam ? match.redPick : [];
+
+    blueContainer.appendChild(
+      makeGameRow(gameNumber, bluePicks, blueTeamName, "blue")
+    );
+    redContainer.appendChild(
+      makeGameRow(gameNumber, redPicks, redTeamName, "red")
+    );
   });
 }
 
@@ -897,7 +1124,7 @@ function resetAll() {
   document.getElementById("exportSection").style.display = "none";
   document.getElementById("scoreBoard").innerText = "";
   document.getElementById("bpStageInfo").innerText = "";
-  document.getElementById("historyTable").innerHTML = "";
+  updateHistory();
 
   updateBPTable();
 }

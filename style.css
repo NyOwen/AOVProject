@@ -41,6 +41,7 @@ body {
   filter: grayscale(75%);
 }
 .hero-section {
+  min-width: 0;
   margin-bottom: 20px;
 }
 
@@ -53,15 +54,18 @@ body {
 .hero-grid {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-start;
+  align-content: flex-start;
   gap: 6px;
 }
-/* 英雄容器 */
+/* 英雄容器：五個分路固定水平排列，區塊內的英雄自動換行 */
 #heroes {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(180px, 1fr));
+  align-items: start;
+  gap: 12px;
   padding: 10px;
+  overflow-x: auto;
 }
 
 /* BP 表格樣式 */
