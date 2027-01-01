@@ -261,6 +261,7 @@
 </div>
 
   <div id="heroSection" style="display:none;">
+    <button id="emptyBanBtn" type="button" onclick="handleEmptyBan()" hidden>空 BAN（跳過禁用）</button>
     <div id="heroes"></div>
   </div>
 
@@ -443,7 +444,9 @@
     // 🟡 重建 selectedHeroes（當局已經選 / 禁英雄）
     selectedHeroes.clear();
     Object.values(picks).forEach(arr => arr.forEach(h => selectedHeroes.add(h)));
-    Object.values(bans).forEach(arr => arr.forEach(h => selectedHeroes.add(h)));
+    Object.values(bans).forEach(arr => arr.forEach(h => {
+      if (h !== null) selectedHeroes.add(h);
+    }));
 
     // 顯示 UI 區塊
     document.getElementById("teamSelect").style.display = "none";
@@ -700,6 +703,8 @@ function renderPhase() {
 const p = phaseSequence[phaseIndex];
 const bpFinished = phaseIndex >= phaseSequence.length;
 const sideDone = !!sideSelected;
+// 僅在已選邊且目前為禁用階段時顯示空 BAN 按鈕。
+document.getElementById("emptyBanBtn").hidden = !sideDone || p?.action !== "Ban";
 
 
 if (!sideDone) {
@@ -828,6 +833,21 @@ function handleHeroClick(hero) {
     bans[team].push(hero);
   }
 
+  advanceBP(phase);
+}
+
+// 超時未禁用英雄：以 null 保留該次禁用欄位，不加入 selectedHeroes。
+function handleEmptyBan() {
+  const phase = phaseSequence[phaseIndex];
+  if (!sideSelected || phase?.action !== "Ban") return;
+  if (!confirm("確定跳過本次禁用（空 BAN）嗎？")) return;
+
+  bans[phase.team].push(null);
+  advanceBP(phase);
+}
+
+// 一般選角與空 BAN 共用階段推進流程。
+function advanceBP(phase) {
   updateBPTable();
 
   phaseActionCount++;
@@ -848,7 +868,10 @@ function updateBPTable() {
   const cell = document.getElementById(`blueBan${i + 1}`);
   const hero = bans.b[i];
 
-  if (hero) {
+  // null 代表已消耗禁用機會，undefined 代表尚未禁用。
+  if (hero === null) {
+    cell.innerHTML = '<span class="empty-ban-marker">空 BAN</span>';
+  } else if (hero) {
 
     const imgSrc = heroImages[hero];
 
@@ -918,7 +941,10 @@ function updateBPTable() {
   const cell = document.getElementById(`redBan${i + 1}`);
   const hero = bans.r[i];
 
-  if (hero) {
+  // null 代表已消耗禁用機會，undefined 代表尚未禁用。
+  if (hero === null) {
+    cell.innerHTML = '<span class="empty-ban-marker">空 BAN</span>';
+  } else if (hero) {
 
     const imgSrc = heroImages[hero];
 
@@ -1125,6 +1151,7 @@ function resetAll() {
   document.getElementById("teamSelect").style.display = "block";
   document.getElementById("sideSelect").style.display = "none";
   document.getElementById("heroSection").style.display = "none";
+  document.getElementById("emptyBanBtn").hidden = true;
   document.getElementById("winnerSelect").style.display = "none";
   document.getElementById("exportSection").style.display = "none";
   document.getElementById("scoreBoard").innerText = "";

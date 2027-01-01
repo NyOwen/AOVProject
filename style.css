@@ -138,7 +138,7 @@ body {
   cursor: pointer;
 }
 #exportSection button {
-  background-color: #097200;
+  background-color: #005e00;
   color: white;
   padding: 10px 16px;
   border: none;
@@ -242,4 +242,40 @@ body {
   #startMatchBtn:hover::before { animation: none; }
   #startMatchBtn:hover, #startMatchBtn:active { transform: none; }
   #startMatchBtn:hover .start-arrow { transform: rotate(45deg); }
+}
+
+/* 空 BAN：僅禁用階段顯示 */
+#emptyBanBtn {
+  margin: 10px auto 4px;
+  padding: 10px 22px;
+  border: 1px solid #ffcc00;
+  border-radius: 6px;
+  background: #232833;
+  color: #ffdf73;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+#emptyBanBtn[hidden] {
+  display: none;
+}
+#emptyBanBtn:hover {
+  background: #41404a;
+  border-color: #fff0b2;
+}
+#emptyBanBtn:active {
+  transform: translateY(1px);
+}
+#emptyBanBtn:focus-visible {
+  outline: 2px solid #ffcc00;
+  outline-offset: 3px;
+}
+.empty-ban-marker {
+  display: inline-flex;
+  min-height: 54px;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: bold;
+  color: #444;
 }
