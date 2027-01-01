@@ -138,7 +138,7 @@ body {
   cursor: pointer;
 }
 #exportSection button {
-  background-color: #097200;
+  background-color: #005e00;
   color: white;
   padding: 10px 16px;
   border: none;
@@ -243,3 +243,73 @@ body {
   #startMatchBtn:hover, #startMatchBtn:active { transform: none; }
   #startMatchBtn:hover .start-arrow { transform: rotate(45deg); }
 }
+
+/* 空 BAN：僅禁用階段顯示 */
+#emptyBanBtn {
+  margin: 10px auto 4px;
+  padding: 10px 22px;
+  border: 1px solid #ffcc00;
+  border-radius: 6px;
+  background: #232833;
+  color: #ffdf73;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+#emptyBanBtn[hidden] {
+  display: none;
+}
+#emptyBanBtn:hover {
+  background: #41404a;
+  border-color: #fff0b2;
+}
+#emptyBanBtn:active {
+  transform: translateY(1px);
+}
+#emptyBanBtn:focus-visible {
+  outline: 2px solid #ffcc00;
+  outline-offset: 3px;
+}
+.empty-ban-marker {
+  display: inline-flex;
+  min-height: 54px;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: bold;
+  color: #444;
+}
+
+/* 隊伍設定：練習用自由輸入，比賽專用下拉選單 */
+.team-mode-row {
+  margin-bottom: 10px;
+}
+#teamNameMode,
+.team-name-fields input,
+.team-name-fields select {
+  box-sizing: border-box;
+  font: inherit;
+  padding: 5px 8px;
+  border: 1px solid #777;
+  border-radius: 4px;
+}
+.team-name-fields {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.team-name-fields[hidden] {
+  display: none;
+}
+.team-name-fields input {
+  width: min(230px, 40vw);
+}
+.team-name-fields select {
+  width: min(330px, 42vw);
+  max-width: 100%;
+  font-size: 15px;
+}
+.team-name-fields .team-a-field { color: blue; }
+.team-name-fields .team-b-field { color: red; }

@@ -170,21 +170,25 @@
   <h1>APL 2026</h1>
   <div id="teamSelect" style="font-size: 20px;">
     
-    <input 
-      type="text" 
-      id="teamA" 
-      placeholder="TEAM 1"
-      value="TEAM 1"
-      style="color: blue;"
-    >
-    <label> V.S </label>        
-    <input 
-      type="text" 
-      id="teamB" 
-      placeholder="TEAM 2"
-      value="TEAM 2"
-      style="color: red;"
-    >
+    <div class="team-mode-row">
+      <label for="teamNameMode">隊伍設定：</label>
+      <select id="teamNameMode" onchange="syncTeamModeUI()">
+        <option value="practice" selected>練習用</option>
+        <option value="competition">比賽專用（GCS）</option>
+      </select>
+    </div>
+    <div id="practiceTeamFields" class="team-name-fields">
+      <input type="text" id="teamA" placeholder="TEAM 1" value="TEAM 1"
+             class="team-a-field" aria-label="練習用 A 隊名稱">
+      <label>V.S</label>
+      <input type="text" id="teamB" placeholder="TEAM 2" value="TEAM 2"
+             class="team-b-field" aria-label="練習用 B 隊名稱">
+    </div>
+    <div id="competitionTeamFields" class="team-name-fields" hidden>
+      <select id="competitionTeamA" class="team-a-field" aria-label="比賽專用 A 隊"></select>
+      <label>V.S</label>
+      <select id="competitionTeamB" class="team-b-field" aria-label="比賽專用 B 隊"></select>
+    </div>
     <br/>
     <label>比賽模式(MODE):
       <select id="boMode"><option value="1">BO1</option><option value="3">BO3</option><option value="5">BO5</option><option value="7" selected>BO7</option></select>
@@ -261,6 +265,7 @@
 </div>
 
   <div id="heroSection" style="display:none;">
+    <button id="emptyBanBtn" type="button" onclick="handleEmptyBan()" hidden>空 BAN（跳過禁用）</button>
     <div id="heroes"></div>
   </div>
 
@@ -373,7 +378,20 @@
       { team: "r", action: "Pick", count: 1 }
     ];
 
+  // GCS 2026 夏季賽七隊名單；未來更換賽季時在此修改。
+  const competitionTeams = [
+    { name: "Relove Deep Cross Gaming", abbr: "DCG" },
+    { name: "WANIN FlashWolves", abbr: "FW" },
+    { name: "ANK Gaming", abbr: "ANK" },
+    { name: "Banmei Gaming", abbr: "BMG" },
+    { name: "Cathay ONE Team", abbr: "ONE" },
+    { name: "Hong Kong Attitude", abbr: "HKA" },
+    { name: "LIT ESPORTS", abbr: "LIT" }
+  ];
+
+  let teamNameMode = "practice";
   let teamAName = "A隊", teamBName = "B隊";
+  let teamAAbbr = "", teamBAbbr = "";
   let score = { A: 0, B: 0 };
   let currentGame = 0, maxGame = 7;
   let sideChooser = "A";
@@ -395,6 +413,9 @@
     const data = {
       teamAName,
       teamBName,
+      teamNameMode,
+      teamAAbbr,
+      teamBAbbr,
       score,
       currentGame,
       maxGame,
@@ -423,6 +444,18 @@
     // 資料還原
     teamAName = data.teamAName;
     teamBName = data.teamBName;
+    teamNameMode = data.teamNameMode === "competition" ? "competition" : "practice";
+    teamAAbbr = data.teamAAbbr ?? "";
+    teamBAbbr = data.teamBAbbr ?? "";
+    document.getElementById("teamNameMode").value = teamNameMode;
+    if (teamNameMode === "competition") {
+      document.getElementById("competitionTeamA").value = teamAAbbr;
+      document.getElementById("competitionTeamB").value = teamBAbbr;
+    } else {
+      document.getElementById("teamA").value = teamAName;
+      document.getElementById("teamB").value = teamBName;
+    }
+    syncTeamModeUI();
     score = data.score;
     currentGame = data.currentGame;
     maxGame = data.maxGame;
@@ -443,7 +476,9 @@
     // 🟡 重建 selectedHeroes（當局已經選 / 禁英雄）
     selectedHeroes.clear();
     Object.values(picks).forEach(arr => arr.forEach(h => selectedHeroes.add(h)));
-    Object.values(bans).forEach(arr => arr.forEach(h => selectedHeroes.add(h)));
+    Object.values(bans).forEach(arr => arr.forEach(h => {
+      if (h !== null) selectedHeroes.add(h);
+    }));
 
     // 顯示 UI 區塊
     document.getElementById("teamSelect").style.display = "none";
@@ -474,35 +509,81 @@
   }
 }
 
+  function syncTeamModeUI() {
+    const competition = document.getElementById("teamNameMode").value === "competition";
+    document.getElementById("practiceTeamFields").hidden = competition;
+    document.getElementById("competitionTeamFields").hidden = !competition;
+  }
+
+  function initCompetitionTeams() {
+    for (const id of ["competitionTeamA", "competitionTeamB"]) {
+      const select = document.getElementById(id);
+      select.replaceChildren();
+      const prompt = document.createElement("option");
+      prompt.value = "";
+      prompt.textContent = "請選擇隊伍";
+      select.appendChild(prompt);
+      for (const team of competitionTeams) {
+        const option = document.createElement("option");
+        option.value = team.abbr;
+        option.textContent = `${team.name} (${team.abbr})`;
+        select.appendChild(option);
+      }
+      select.value = "";
+    }
+    syncTeamModeUI();
+  }
+
+  // BP 表格及匯出檔名使用縮寫，其餘顯示及 Excel 表內保留完整隊名。
+  function getBPTeamName(team) {
+    const fullName = team === "A" ? teamAName : teamBName;
+    const abbr = team === "A" ? teamAAbbr : teamBAbbr;
+    return teamNameMode === "competition" ? (abbr || fullName) : fullName;
+  }
+
   function updateTeamLabels() {
-    const blueEl = document.getElementById("blueTeamName");
-    const redEl = document.getElementById("redTeamName");
-
-    // 防止空指針錯誤
-    if (!blueEl || !redEl) return;
-
-    const blueTeam = sideToTeam.b === "A" ? teamAName : teamBName;
-    const redTeam = sideToTeam.r === "A" ? teamAName : teamBName;
-
-    blueEl.innerText = blueTeam;
-    redEl.innerText = redTeam;
+    const blueEl = document.getElementById("blueTitle");
+    const redEl = document.getElementById("redTitle");
+    blueEl.innerText = ["A", "B"].includes(sideToTeam.b) ? getBPTeamName(sideToTeam.b) : "Blue";
+    redEl.innerText = ["A", "B"].includes(sideToTeam.r) ? getBPTeamName(sideToTeam.r) : "Red";
   }
 
   function startSeries() {
-    useGlobalBP = document.getElementById("globalBPCheckbox").checked;
-    teamAName = document.getElementById("teamA").value.trim();
-    teamBName = document.getElementById("teamB").value.trim();
-    maxGame = parseInt(document.getElementById("boMode").value);
-    if (!teamAName || !teamBName){
-      alert("請輸入對陣雙方隊名！");
-      return;
+    const mode = document.getElementById("teamNameMode").value;
+    let nameA, nameB, abbrA = "", abbrB = "";
+
+    if (mode === "competition") {
+      const a = competitionTeams.find(t => t.abbr === document.getElementById("competitionTeamA").value);
+      const b = competitionTeams.find(t => t.abbr === document.getElementById("competitionTeamB").value);
+      if (!a || !b) {
+        alert("請選擇對陣雙方隊伍！");
+        return;
+      }
+      nameA = a.name;
+      nameB = b.name;
+      abbrA = a.abbr;
+      abbrB = b.abbr;
+    } else {
+      nameA = document.getElementById("teamA").value.trim();
+      nameB = document.getElementById("teamB").value.trim();
+      if (!nameA || !nameB) {
+        alert("請輸入對陣雙方隊名！");
+        return;
+      }
     }
 
-    if (teamAName === teamBName) {
+    if (nameA === nameB || (abbrA && abbrA === abbrB)) {
       alert("雙方隊名不可重複！");
       return;
     }
 
+    teamNameMode = mode === "competition" ? "competition" : "practice";
+    teamAName = nameA;
+    teamBName = nameB;
+    teamAAbbr = abbrA;
+    teamBAbbr = abbrB;
+    useGlobalBP = document.getElementById("globalBPCheckbox").checked;
+    maxGame = parseInt(document.getElementById("boMode").value);
     score = { A: 0, B: 0 };
     currentGame = 1;
     sideChooser = "A";
@@ -531,8 +612,7 @@
 
     document.getElementById("sideSelect").style.display = "none";
     document.getElementById("heroSection").style.display = "block";
-    document.getElementById("blueTitle").innerText = ` ${sideToTeam.b === "A" ? teamAName : teamBName}`;
-    document.getElementById("redTitle").innerText = ` ${sideToTeam.r === "A" ? teamAName : teamBName}`;
+    updateTeamLabels();
     setupVictoryButtons();
     renderPhase();
     renderHeroes();
@@ -700,6 +780,8 @@ function renderPhase() {
 const p = phaseSequence[phaseIndex];
 const bpFinished = phaseIndex >= phaseSequence.length;
 const sideDone = !!sideSelected;
+// 僅在已選邊且目前為禁用階段時顯示空 BAN 按鈕。
+document.getElementById("emptyBanBtn").hidden = !sideDone || p?.action !== "Ban";
 
 
 if (!sideDone) {
@@ -828,6 +910,21 @@ function handleHeroClick(hero) {
     bans[team].push(hero);
   }
 
+  advanceBP(phase);
+}
+
+// 超時未禁用英雄：以 null 保留該次禁用欄位，不加入 selectedHeroes。
+function handleEmptyBan() {
+  const phase = phaseSequence[phaseIndex];
+  if (!sideSelected || phase?.action !== "Ban") return;
+  if (!confirm("確定跳過本次禁用（空 BAN）嗎？")) return;
+
+  bans[phase.team].push(null);
+  advanceBP(phase);
+}
+
+// 一般選角與空 BAN 共用階段推進流程。
+function advanceBP(phase) {
   updateBPTable();
 
   phaseActionCount++;
@@ -848,7 +945,10 @@ function updateBPTable() {
   const cell = document.getElementById(`blueBan${i + 1}`);
   const hero = bans.b[i];
 
-  if (hero) {
+  // null 代表已消耗禁用機會，undefined 代表尚未禁用。
+  if (hero === null) {
+    cell.innerHTML = '<span class="empty-ban-marker">空 BAN</span>';
+  } else if (hero) {
 
     const imgSrc = heroImages[hero];
 
@@ -918,7 +1018,10 @@ function updateBPTable() {
   const cell = document.getElementById(`redBan${i + 1}`);
   const hero = bans.r[i];
 
-  if (hero) {
+  // null 代表已消耗禁用機會，undefined 代表尚未禁用。
+  if (hero === null) {
+    cell.innerHTML = '<span class="empty-ban-marker">空 BAN</span>';
+  } else if (hero) {
 
     const imgSrc = heroImages[hero];
 
@@ -1104,6 +1207,8 @@ function resetAll() {
   // 還原變數
   teamAName = "A隊";
   teamBName = "B隊";
+  teamAAbbr = "";
+  teamBAbbr = "";
   score = { A: 0, B: 0 };
   currentGame = 0;
   maxGame = 7;
@@ -1125,11 +1230,14 @@ function resetAll() {
   document.getElementById("teamSelect").style.display = "block";
   document.getElementById("sideSelect").style.display = "none";
   document.getElementById("heroSection").style.display = "none";
+  document.getElementById("emptyBanBtn").hidden = true;
   document.getElementById("winnerSelect").style.display = "none";
   document.getElementById("exportSection").style.display = "none";
   document.getElementById("scoreBoard").innerText = "";
   document.getElementById("bpStageInfo").innerText = "";
   updateHistory();
+  updateTeamLabels();
+  syncTeamModeUI();
 
   updateBPTable();
 }
@@ -1225,12 +1333,13 @@ function exportToExcel() {
   XLSX.utils.book_append_sheet(wb, buildSheet("Pick", 5), "Picks");
 
   const cleanName = name => name.replace(/[<>:"/\\|?*\x00-\x1F]/g, "").trim() || "Team";
-  const fileName = `${cleanName(teamAName)} vs ${cleanName(teamBName)}.xlsx`;
+  const fileName = `${cleanName(getBPTeamName("A"))} vs ${cleanName(getBPTeamName("B"))}.xlsx`;
   XLSX.writeFile(wb, fileName);
 }
 
 window.onload = function() {
   //localStorage.removeItem("bpProgress");
+  initCompetitionTeams();
   loadProgress();
 };
   </script>
